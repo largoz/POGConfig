@@ -159,6 +159,23 @@ new ChoiceRow("Font", () => _font, v => _font = v, new List<Option>
 - `.Saved(key)` keeps the choice in `MelonPreferences.cfg`; `.Description(text)` adds a line under the label that wraps if it is long.
 - Only the visible items are drawn, so long lists stay fast.
 
+#### Hover help on any entry
+
+Add a hover-only helper note to any row by chaining `.Info(...)` onto the entry. This works on the shared `ConfigEntry` base, so it applies to `HeaderEntry`, `ToggleEntry`, `SliderEntry`, `ChoiceRow`, `KeyEntry`, `ButtonEntry`, and other row types.
+
+```csharp
+new ToggleEntry("Enable Feature", () => _enabled, v => _enabled = v, "Enabled")
+    .Info("Turns the feature on or off for this profile.");
+
+new SliderEntry("Speed", () => _speed, v => _speed = v, 0f, 10f, v => $"{v:F1}", "Speed")
+    .Info("Higher values increase movement speed while sprinting.");
+
+new HeaderEntry("General")
+    .Info("Core gameplay settings for this mod.");
+```
+
+A small `i` badge appears beside the label; moving the mouse over the badge or the popup reveals the full help text without making it permanently visible.
+
 #### `ButtonEntry`
 
 ```csharp

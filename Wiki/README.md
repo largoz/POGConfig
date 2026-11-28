@@ -13,6 +13,7 @@ Developer documentation for `POGConfig`.
 - `06_Entry_OptionsSlider.md`
 - `07_Entry_Key.md`
 - `08_Entry_Choice.md`
+- `09_Entry_Info.md`
 
 
 ## Coverage Checklist

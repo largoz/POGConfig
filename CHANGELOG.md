@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+**New**
+
+- **Hover help on any entry.** Rows can now opt into a hover-only `i` badge and tooltip with `.Info("...")`, so mod authors can add short helper text without permanently exposing it in the UI.
+
 ## 1.1.1
 
 **Fixes**

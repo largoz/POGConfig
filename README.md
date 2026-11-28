@@ -7,8 +7,10 @@ In-game configuration UI framework for **Pit of Goblin** mods (MelonLoader, IL2C
 - `ToggleEntry`
 - `SliderEntry` (editable numeric box + optional suffix formatting)
 - `OptionsSliderEntry` (discrete mode selector)
+- `ChoiceRow` (list-based setting with search/filter)
 - `KeyEntry` (runtime key rebinding, up to 3 keyboard/mouse slots)
 - `ButtonEntry` (a button that runs an action)
+- `Info(...)` helper on any row for hover-only help text
 
 It also has a VANILLA BINDS tab that edits the game's own controls, and a RESTORE DEFAULTS
 button on every page.
@@ -50,8 +52,10 @@ Add a reference to `POGConfig.dll`, then register your entries in `OnInitializeM
 POGConfig.Register("My Mod", new List<ConfigEntry>
 {
     new HeaderEntry("General"),
-    new ToggleEntry("Enable Feature", () => enabled, v => enabled = v, "Enabled"),
-    new SliderEntry("Speed", () => speed, v => speed = v, 0f, 10f, x => $"{x:F1}", "Speed"),
+    new ToggleEntry("Enable Feature", () => enabled, v => enabled = v, "Enabled")
+        .Info("Turns the feature on or off for this profile."),
+    new SliderEntry("Speed", () => speed, v => speed = v, 0f, 10f, x => $"{x:F1}", "Speed")
+        .Info("Higher values increase movement speed while sprinting."),
     new KeyEntry("Hotkey", () => hotkey, v => hotkey = v, "Hotkey"),
     new ButtonEntry("Statistics", "RESET", () => stats.Clear()),
 });
@@ -60,6 +64,8 @@ POGConfig.PanelClosed += ApplyExpensiveSettings; // optional
 ```
 
 Calling `Register` again with the same name replaces the earlier page.
+
+Use `.Info("...")` on any row to add a hover-only helper icon and popup without making the text permanently visible.
 
 ---
 
@@ -79,6 +85,8 @@ Calling `Register` again with the same name replaces the earlier page.
 - **OptionsSliderEntry**
   - Fixed list of string options (`Easy`, `Normal`, `Hard`).
   - Slider snaps to indices.
+- **ChoiceRow**
+  - A list-based setting that opens over the page, with search and filter support.
 - **KeyEntry**
   - Capture and persist key bindings from the UI.
   - One slot by default, up to 3 with `KeyEntry(label, get(slot), set(slot, key), prefKey, slotCount)`.
@@ -86,6 +94,8 @@ Calling `Register` again with the same name replaces the earlier page.
   - Runs an action when pressed. No value, not saved.
 - **HeaderEntry**
   - A section heading between groups of entries.
+- **`Info(...)` helper**
+  - Adds a hover-only `i` icon and popup to any entry without making text permanently visible.
 
 ### 2) Range / Origin / Steps (from POGTestMod patterns)
 
@@ -124,7 +134,19 @@ new SliderEntry(
 - On focus, the input strips suffix and shows numeric text only.
 - On Enter, value is applied and formatted back (`43s`).
 
-### 3) Options Example
+### 3) Hover Help Examples
+
+```csharp
+new ToggleEntry("Enable Feature", () => enabled, v => enabled = v, "Enabled")
+    .Info("Turns the feature on or off for this profile.");
+
+new SliderEntry("Speed", () => speed, v => speed = v, 0f, 10f, x => $"{x:F1}", "Speed")
+    .Info("Higher values increase movement speed while sprinting.");
+```
+
+This adds a small `i` badge beside the label; the popup appears only while the mouse is over the badge or the tooltip itself.
+
+### 4) Options Example
 
 ```csharp
 new OptionsSliderEntry(
@@ -135,12 +157,12 @@ new OptionsSliderEntry(
     "Difficulty");
 ```
 
-### 4) Preferences / Persistence
+### 5) Preferences / Persistence
 
 Each entry can optionally receive `prefKey`. Values are saved via `MelonPreferences` and restored on next launch.
 Saving happens half a second after the last change, when the panel closes and when the game quits.
 
-### 5) Integration Notes
+### 6) Integration Notes
 
 - UI is opened from MOD SETTINGS panel.
 - Hotkey-based features should usually be disabled while the panel is open:
